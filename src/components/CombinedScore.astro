@@ -1,0 +1,18 @@
+---
+import '../styles/combined-score.css';
+---
+
+<section class="combined" aria-live="polite">
+	<div class="combined-heading">
+		<h2 class="combined-title">Combined score</h2>
+		<span id="combined-tables" class="combined-tables"></span>
+	</div>
+	<div class="combined-body">
+		<div id="combined-result" class="combined-result" hidden>
+			<span id="combined-fraction" class="combined-fraction"></span>
+			<span id="combined-percent" class="combined-percent"></span>
+			<button type="button" id="combined-clear" class="combined-clear">Clear</button>
+		</div>
+		<p id="combined-hint" class="combined-hint">Click a row in any table to add it to the combined score.</p>
+	</div>
+</section>

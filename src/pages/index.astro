@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BookmarkDialog from '../components/BookmarkDialog.astro';
+import CombinedScore from '../components/CombinedScore.astro';
 import GradeCardTemplate from '../components/GradeCardTemplate.astro';
 import SettingsDialog from '../components/SettingsDialog.astro';
 import SiteNav from '../components/SiteNav.astro';
@@ -10,6 +11,7 @@ import SiteNav from '../components/SiteNav.astro';
 	<SiteNav />
 
 	<main>
+		<CombinedScore />
 		<div id="tables"></div>
 	</main>
 

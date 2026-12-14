@@ -15,6 +15,12 @@ const form = document.getElementById('settings-form') as HTMLFormElement;
 const titleInput = document.getElementById('settings-title') as HTMLInputElement;
 const questionsInput = document.getElementById('settings-questions') as HTMLInputElement;
 const cancelButton = document.getElementById('settings-cancel') as HTMLButtonElement;
+const combinedResult = document.getElementById('combined-result') as HTMLDivElement;
+const combinedFraction = document.getElementById('combined-fraction') as HTMLSpanElement;
+const combinedPercent = document.getElementById('combined-percent') as HTMLSpanElement;
+const combinedTables = document.getElementById('combined-tables') as HTMLSpanElement;
+const combinedHint = document.getElementById('combined-hint') as HTMLParagraphElement;
+const combinedClear = document.getElementById('combined-clear') as HTMLButtonElement;
 
 let tables = tablesFromUrl() ?? [newTable(1)];
 let editingId: string | null = null;
@@ -40,13 +46,40 @@ function deleteTable(id: string) {
 	render();
 }
 
+function selectRow(table: GradeTable, correct: number) {
+	if (table.selected === correct) delete table.selected;
+	else table.selected = correct;
+	updateUrl(tables);
+	render();
+}
+
+function clearSelections() {
+	for (const table of tables) delete table.selected;
+	updateUrl(tables);
+	render();
+}
+
+function updateCombined() {
+	const selected = tables.filter((t) => t.selected !== undefined);
+	const hasSelection = selected.length > 0;
+	combinedTables.textContent = tables.length ? `${selected.length} / ${tables.length}` : '';
+	combinedResult.hidden = !hasSelection;
+	combinedHint.hidden = hasSelection;
+	if (!hasSelection) return;
+
+	const correct = selected.reduce((sum, t) => sum + (t.selected ?? 0), 0);
+	const questions = selected.reduce((sum, t) => sum + t.questions, 0);
+	combinedFraction.textContent = `${correct} / ${questions}`;
+	combinedPercent.textContent = `${((correct / questions) * 100).toFixed(1)}%`;
+}
+
 function createCard(table: GradeTable) {
 	const card = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
 	const title = card.querySelector('.card-title') as HTMLHeadingElement;
 	title.textContent = table.title;
 	title.title = table.title;
 	const subtitle = card.querySelector('.card-subtitle') as HTMLSpanElement;
-	subtitle.textContent = `– ${table.questions}`;
+	subtitle.textContent = `(${table.questions})`;
 	subtitle.title = `${table.questions} questions`;
 
 	const menu = card.querySelector('.card-menu') as HTMLElement;
@@ -70,11 +103,24 @@ function createCard(table: GradeTable) {
 	for (let correct = table.questions; correct >= 0; correct--) {
 		const percent = (correct / table.questions) * 100;
 		const row = tbody.insertRow();
-		if (percent < HIDDEN_BELOW && failingRowShown) {
+		const isSelected = table.selected === correct;
+		if (percent < HIDDEN_BELOW && failingRowShown && !isSelected) {
 			row.className = 'low-score';
 			hasHiddenRows = true;
 		}
 		if (percent < FAILING_BELOW) failingRowShown = true;
+		if (isSelected) row.classList.add('selected');
+		row.tabIndex = 0;
+		row.setAttribute('role', 'button');
+		row.setAttribute('aria-pressed', String(isSelected));
+		row.title = isSelected ? 'Clear selection' : 'Add to combined score';
+		row.addEventListener('click', () => selectRow(table, correct));
+		row.addEventListener('keydown', (event) => {
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				selectRow(table, correct);
+			}
+		});
 		for (const value of [correct, `${percent.toFixed(1)}%`]) {
 			row.insertCell().textContent = String(value);
 		}
@@ -99,10 +145,11 @@ function createCard(table: GradeTable) {
 
 function render() {
 	openCardMenu = null;
+	updateCombined();
 	if (tables.length === 0) {
 		const empty = document.createElement('p');
 		empty.className = 'empty-state';
-		empty.textContent = 'No tables yet. Use "Add table" to create one.';
+		empty.textContent = 'No tables yet. Use "+ Table" to create one.';
 		container.replaceChildren(empty);
 		return;
 	}
@@ -135,6 +182,7 @@ form.addEventListener('submit', (event) => {
 	if (table) {
 		table.title = titleInput.value.trim() || table.title;
 		table.questions = Math.floor(Number(questionsInput.value));
+		if (table.selected !== undefined && table.selected > table.questions) delete table.selected;
 		updateUrl(tables);
 		render();
 	}
@@ -143,6 +191,7 @@ form.addEventListener('submit', (event) => {
 
 cancelButton.addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => (editingId = null));
+combinedClear.addEventListener('click', clearSelections);
 
 shareButton.addEventListener('click', async () => {
 	const url = tablesUrl(tables);
