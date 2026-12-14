@@ -17,6 +17,12 @@ const form = document.getElementById('settings-form') as HTMLFormElement;
 const titleInput = document.getElementById('settings-title') as HTMLInputElement;
 const questionsInput = document.getElementById('settings-questions') as HTMLInputElement;
 const cancelButton = document.getElementById('settings-cancel') as HTMLButtonElement;
+const addDialog = document.getElementById('add-tables-dialog') as HTMLDialogElement;
+const addForm = document.getElementById('add-tables-form') as HTMLFormElement;
+const addBody = document.getElementById('add-tables-body') as HTMLDivElement;
+const addFields = document.getElementById('add-tables-fields') as HTMLDivElement;
+const addRowButton = document.getElementById('add-table-row') as HTMLButtonElement;
+const addCancelButton = document.getElementById('add-tables-cancel') as HTMLButtonElement;
 const combinedResult = document.getElementById('combined-result') as HTMLDivElement;
 const combinedFraction = document.getElementById('combined-fraction') as HTMLSpanElement;
 const combinedPercent = document.getElementById('combined-percent') as HTMLSpanElement;
@@ -26,7 +32,7 @@ const combinedClear = document.getElementById('combined-clear') as HTMLButtonEle
 
 let tables = tablesFromUrl() ?? [newTable(1)];
 let editingId: string | null = null;
-let draftTable: GradeTable | null = null;
+let addFieldCount = 0;
 let openCardMenu: HTMLElement | null = null;
 const expandedIds = new Set<string>();
 
@@ -61,11 +67,68 @@ function clearTables() {
 	render();
 }
 
-function addTable() {
+function nextAddTableNumber() {
+	return tables.length + addFields.querySelectorAll('.add-table-fields').length + 1;
+}
+
+function createAddTableFields(defaults?: { title: string; questions: number }) {
+	addFieldCount += 1;
+	const index = addFieldCount;
+	const draft = defaults ?? newTable(nextAddTableNumber());
+
+	const group = document.createElement('div');
+	group.className = 'add-table-fields';
+
+	const titleLabel = document.createElement('label');
+	titleLabel.htmlFor = `add-title-${index}`;
+	titleLabel.textContent = 'Title';
+
+	const titleField = document.createElement('input');
+	titleField.id = `add-title-${index}`;
+	titleField.name = 'title';
+	titleField.type = 'text';
+	titleField.maxLength = 80;
+	titleField.required = true;
+	titleField.value = draft.title;
+
+	const questionsLabel = document.createElement('label');
+	questionsLabel.htmlFor = `add-questions-${index}`;
+	questionsLabel.textContent = 'Number of questions';
+
+	const questionsField = document.createElement('input');
+	questionsField.id = `add-questions-${index}`;
+	questionsField.name = 'questions';
+	questionsField.type = 'number';
+	questionsField.min = '1';
+	questionsField.max = '500';
+	questionsField.step = '1';
+	questionsField.required = true;
+	questionsField.value = String(draft.questions);
+
+	group.append(titleLabel, titleField, questionsLabel, questionsField);
+	return group;
+}
+
+function syncAddBodyScroll() {
+	const top = addBody.scrollTop > 0;
+	const bottom = addBody.scrollTop + addBody.clientHeight < addBody.scrollHeight - 1;
+	addBody.classList.toggle('scroll-top', top);
+	addBody.classList.toggle('scroll-bottom', bottom);
+}
+
+function openAddTables() {
 	setMenuOpen(false);
 	setTablesPanelOpen(false);
-	draftTable = newTable(tables.length + 1);
-	openSettings(draftTable);
+	addFieldCount = 0;
+	addFields.replaceChildren(createAddTableFields(newTable(tables.length + 1)));
+	addDialog.showModal();
+	requestAnimationFrame(syncAddBodyScroll);
+	const firstTitle = addFields.querySelector('input[name="title"]') as HTMLInputElement | null;
+	firstTitle?.select();
+}
+
+function addTable() {
+	openAddTables();
 }
 
 function selectRow(table: GradeTable, correct: number) {
@@ -112,7 +175,6 @@ function createCard(table: GradeTable) {
 	});
 	menu.querySelector('[data-action="edit"]')!.addEventListener('click', () => {
 		closeCardMenu();
-		draftTable = null;
 		openSettings(table);
 	});
 	menu.querySelector('[data-action="delete"]')!.addEventListener('click', () => {
@@ -202,24 +264,13 @@ form.addEventListener('submit', (event) => {
 	event.preventDefault();
 	const title = titleInput.value.trim();
 	const questions = Math.floor(Number(questionsInput.value));
-
-	if (draftTable && draftTable.id === editingId) {
-		draftTable.title = title || draftTable.title;
-		draftTable.questions = questions;
-		tables.push(draftTable);
-		draftTable = null;
+	const table = tables.find((t) => t.id === editingId);
+	if (table) {
+		table.title = title || table.title;
+		table.questions = questions;
+		if (table.selected !== undefined && table.selected > table.questions) delete table.selected;
 		updateUrl(tables);
 		render();
-		container.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'end' });
-	} else {
-		const table = tables.find((t) => t.id === editingId);
-		if (table) {
-			table.title = title || table.title;
-			table.questions = questions;
-			if (table.selected !== undefined && table.selected > table.questions) delete table.selected;
-			updateUrl(tables);
-			render();
-		}
 	}
 	dialog.close();
 });
@@ -227,7 +278,52 @@ form.addEventListener('submit', (event) => {
 cancelButton.addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
 	editingId = null;
-	draftTable = null;
+});
+
+addRowButton.addEventListener('click', () => {
+	const row = createAddTableFields();
+	addFields.append(row);
+	row.querySelector('input[name="title"]')?.scrollIntoView({ block: 'nearest' });
+	(row.querySelector('input[name="title"]') as HTMLInputElement).select();
+	requestAnimationFrame(syncAddBodyScroll);
+});
+
+addBody.addEventListener('scroll', syncAddBodyScroll, { passive: true });
+window.addEventListener('resize', () => {
+	if (addDialog.open) syncAddBodyScroll();
+});
+
+addForm.addEventListener('submit', (event) => {
+	event.preventDefault();
+	const groups = [...addFields.querySelectorAll('.add-table-fields')];
+	const created: GradeTable[] = [];
+
+	for (const group of groups) {
+		const titleField = group.querySelector('input[name="title"]') as HTMLInputElement;
+		const questionsField = group.querySelector('input[name="questions"]') as HTMLInputElement;
+		const title = titleField.value.trim();
+		const questions = Math.floor(Number(questionsField.value));
+		if (!title || !Number.isFinite(questions) || questions < 1) return;
+		created.push({
+			id: crypto.randomUUID(),
+			title,
+			questions: Math.min(questions, 500),
+		});
+	}
+
+	if (created.length === 0) return;
+	tables.push(...created);
+	updateUrl(tables);
+	render();
+	addDialog.close();
+	container.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'end' });
+});
+
+addCancelButton.addEventListener('click', () => addDialog.close());
+addDialog.addEventListener('close', () => {
+	addFields.replaceChildren();
+	addFieldCount = 0;
+	addBody.classList.remove('scroll-top', 'scroll-bottom');
 });
 combinedClear.addEventListener('click', clearSelections);
 

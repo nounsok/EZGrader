@@ -1,0 +1,19 @@
+---
+import '../styles/dialog.css';
+---
+
+<dialog id="add-tables-dialog" class="add-tables-dialog" aria-labelledby="add-tables-heading">
+	<form id="add-tables-form">
+		<h2 id="add-tables-heading">Create Tables</h2>
+
+		<div id="add-tables-body" class="dialog-body">
+			<div id="add-tables-fields" class="add-tables-fields"></div>
+			<button type="button" id="add-table-row" class="add-table-row">+ Add table</button>
+		</div>
+
+		<div class="dialog-actions">
+			<button type="button" id="add-tables-cancel" class="secondary-button">Cancel</button>
+			<button type="submit" class="primary-button">Save</button>
+		</div>
+	</form>
+</dialog>
