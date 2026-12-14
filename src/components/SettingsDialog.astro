@@ -1,0 +1,20 @@
+---
+import '../styles/dialog.css';
+---
+
+<dialog id="settings-dialog" aria-labelledby="settings-heading">
+	<form id="settings-form">
+		<h2 id="settings-heading">Table settings</h2>
+
+		<label for="settings-title">Title</label>
+		<input id="settings-title" type="text" maxlength="80" required />
+
+		<label for="settings-questions">Number of questions</label>
+		<input id="settings-questions" type="number" min="1" max="500" step="1" required />
+
+		<div class="dialog-actions">
+			<button type="button" id="settings-cancel" class="secondary-button">Cancel</button>
+			<button type="submit" class="primary-button">Save</button>
+		</div>
+	</form>
+</dialog>

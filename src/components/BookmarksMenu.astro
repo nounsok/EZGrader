@@ -1,0 +1,27 @@
+---
+import '../styles/bookmarks.css';
+---
+
+<div class="bookmarks">
+	<button
+		type="button"
+		id="bookmarks-toggle"
+		class="secondary-button icon-button icon-only bookmarks-toggle"
+		aria-label="Show bookmarks"
+		data-tooltip="Show bookmarks"
+		aria-haspopup="true"
+		aria-expanded="false"
+		aria-controls="bookmarks-panel"
+	>
+		<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+			<path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+		</svg>
+		<span class="button-label">Bookmarks</span>
+	</button>
+
+	<div id="bookmarks-panel" class="bookmarks-panel" hidden>
+		<button type="button" id="bookmark-save" class="bookmarks-save">+ Save current tables</button>
+		<ul id="bookmarks-list" class="bookmarks-list"></ul>
+		<p id="bookmarks-empty" class="bookmarks-empty">No bookmarks yet.</p>
+	</div>
+</div>

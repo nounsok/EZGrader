@@ -1,0 +1,114 @@
+.site-nav {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background: #ffffff;
+	border-bottom: 1px solid #dbeafe;
+	box-shadow: 0 1px 3px rgb(30 58 138 / 0.08);
+}
+
+.nav-inner {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 0.75rem 1rem;
+}
+
+.brand {
+	display: inline-flex;
+}
+
+.nav-menu {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.menu-toggle {
+	display: none;
+	padding: 0.4rem;
+	color: #1d4ed8;
+	background: transparent;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.menu-toggle:hover,
+.menu-toggle:focus-visible {
+	background: #dbeafe;
+	outline: none;
+}
+
+.icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+}
+
+.icon-button .check-icon,
+.icon-button.copied .copy-icon {
+	display: none;
+}
+
+.icon-button.copied .check-icon {
+	display: inline;
+}
+
+.icon-only {
+	padding: 0.55rem;
+}
+
+.icon-only .button-label {
+	display: none;
+}
+
+@media (max-width: 600px) {
+	.menu-toggle {
+		display: inline-flex;
+	}
+
+	.nav-menu {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		display: none;
+		flex-direction: column;
+		padding: 0.75rem 1rem 1rem;
+		background: #ffffff;
+		border-bottom: 1px solid #dbeafe;
+		box-shadow: 0 8px 16px rgb(30 58 138 / 0.12);
+	}
+
+	.nav-menu.open {
+		display: flex;
+	}
+
+	.icon-only {
+		padding: 0.55rem 1.1rem;
+	}
+
+	.icon-only .button-label {
+		display: inline;
+	}
+
+	.nav-menu [data-tooltip]::after {
+		display: none;
+	}
+
+	#add-table {
+		order: 1;
+	}
+
+	#share-link {
+		order: 2;
+	}
+
+	.nav-menu .bookmarks {
+		order: 3;
+	}
+}

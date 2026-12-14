@@ -1,0 +1,186 @@
+#tables {
+	display: flex;
+	align-items: flex-start;
+	flex: 1;
+	gap: 1.25rem;
+	min-height: 0;
+	overflow: auto;
+	padding: 4px 4px 1rem;
+}
+
+.empty-state {
+	flex: 1;
+	margin: 0;
+	padding: 2rem 1rem;
+	text-align: center;
+	color: #3b5bab;
+	border: 2px dashed #bfdbfe;
+	border-radius: 10px;
+}
+
+.grade-card {
+	flex: 1 1 0;
+	min-width: 250px;
+	max-width: 480px;
+}
+
+/* justify-content: center would clip the first tables once the row overflows. */
+.grade-card:first-child {
+	margin-left: auto;
+}
+
+.grade-card:last-child {
+	margin-right: auto;
+}
+
+.card-header {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: 0;
+	min-width: 100%;
+	margin-bottom: 0.75rem;
+}
+
+.card-title {
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	font-size: 1.25rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.card-subtitle {
+	flex-shrink: 0;
+	font-size: 0.95rem;
+	font-weight: 500;
+	color: #93a8d6;
+	white-space: nowrap;
+}
+
+.card-menu {
+	position: relative;
+	flex-shrink: 0;
+	margin-left: auto;
+}
+
+.card-menu-button {
+	display: inline-flex;
+	padding: 0.3rem;
+	color: #2563eb;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.card-menu-button:hover,
+.card-menu-button:focus-visible,
+.card-menu-button[aria-expanded='true'] {
+	background: #dbeafe;
+	outline: none;
+}
+
+.card-menu-list {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 0;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	min-width: 140px;
+	padding: 0.3rem;
+	background: #ffffff;
+	border: 1px solid #dbeafe;
+	border-radius: 8px;
+	box-shadow: 0 8px 20px rgb(30 58 138 / 0.18);
+}
+
+.card-menu-list[hidden] {
+	display: none;
+}
+
+.card-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.45rem 0.6rem;
+	color: #1e3a8a;
+	text-align: left;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.card-menu-item:hover,
+.card-menu-item:focus-visible {
+	background: #eff6ff;
+	outline: none;
+}
+
+.card-menu-item.danger {
+	color: #b91c1c;
+}
+
+.card-menu-item.danger:hover,
+.card-menu-item.danger:focus-visible {
+	background: #fee2e2;
+}
+
+.grade-table {
+	width: 100%;
+	border-collapse: collapse;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgb(30 58 138 / 0.15);
+}
+
+.grade-table th,
+.grade-table td {
+	padding: 0.6rem 0.6rem;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.grade-table th {
+	background: #1d4ed8;
+	color: #ffffff;
+	font-weight: 600;
+}
+
+.grade-table tbody tr:nth-child(odd) {
+	background: #dbeafe;
+}
+
+.grade-table tbody tr:nth-child(even) {
+	background: #eff6ff;
+}
+
+.grade-card:not(.expanded) .low-score {
+	display: none;
+}
+
+.show-more-button {
+	display: block;
+	width: 100%;
+	margin-top: 0.5rem;
+	padding: 0.4rem;
+	font-weight: 600;
+	color: #2563eb;
+	background: transparent;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.show-more-button[hidden] {
+	display: none;
+}
+
+.show-more-button:hover,
+.show-more-button:focus-visible {
+	background: #dbeafe;
+	outline: none;
+}

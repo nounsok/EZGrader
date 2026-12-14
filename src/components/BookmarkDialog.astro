@@ -1,0 +1,17 @@
+---
+import '../styles/dialog.css';
+---
+
+<dialog id="bookmark-dialog" aria-labelledby="bookmark-heading">
+	<form id="bookmark-form">
+		<h2 id="bookmark-heading">Save bookmark</h2>
+
+		<label for="bookmark-name">Name</label>
+		<input id="bookmark-name" type="text" maxlength="60" required />
+
+		<div class="dialog-actions">
+			<button type="button" id="bookmark-cancel" class="secondary-button">Cancel</button>
+			<button type="submit" class="primary-button">Save</button>
+		</div>
+	</form>
+</dialog>

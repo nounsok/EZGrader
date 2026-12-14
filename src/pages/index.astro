@@ -1,16 +1,23 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookmarkDialog from '../components/BookmarkDialog.astro';
+import GradeCardTemplate from '../components/GradeCardTemplate.astro';
+import SettingsDialog from '../components/SettingsDialog.astro';
+import SiteNav from '../components/SiteNav.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+	<SiteNav />
+
+	<main>
+		<div id="tables"></div>
+	</main>
+
+	<GradeCardTemplate />
+	<SettingsDialog />
+	<BookmarkDialog />
+
+	<script>
+		import '../scripts/grader';
+	</script>
+</BaseLayout>

@@ -1,0 +1,135 @@
+.bookmarks {
+	position: relative;
+}
+
+.bookmarks-panel {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 20;
+	box-sizing: border-box;
+	width: 290px;
+	padding: 0.4rem;
+	background: #ffffff;
+	border: 1px solid #dbeafe;
+	border-radius: 10px;
+	box-shadow: 0 8px 20px rgb(30 58 138 / 0.18);
+}
+
+.bookmarks-panel[hidden] {
+	display: none;
+}
+
+.bookmarks-save {
+	display: block;
+	width: 100%;
+	padding: 0.5rem 0.6rem;
+	font-weight: 600;
+	color: #2563eb;
+	text-align: left;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.bookmarks-save:hover,
+.bookmarks-save:focus-visible {
+	background: #eff6ff;
+	outline: none;
+}
+
+.bookmarks-list {
+	max-height: 320px;
+	margin: 0.3rem 0 0;
+	padding: 0.3rem 0 0;
+	overflow-y: auto;
+	list-style: none;
+	border-top: 1px solid #dbeafe;
+}
+
+.bookmarks-list:empty {
+	display: none;
+}
+
+.bookmark-item {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.bookmark-link {
+	display: flex;
+	flex: 1;
+	align-items: baseline;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.45rem 0.6rem;
+	color: #1e3a8a;
+	text-decoration: none;
+	border-radius: 6px;
+}
+
+.bookmark-link:hover,
+.bookmark-link:focus-visible {
+	background: #eff6ff;
+	outline: none;
+}
+
+.bookmark-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bookmark-meta {
+	flex-shrink: 0;
+	margin-left: auto;
+	font-size: 0.85rem;
+	color: #93a8d6;
+}
+
+.bookmark-delete {
+	flex-shrink: 0;
+	width: 1.9rem;
+	height: 1.9rem;
+	font-size: 1.2rem;
+	line-height: 1;
+	color: #93a8d6;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.bookmark-delete:hover,
+.bookmark-delete:focus-visible {
+	color: #b91c1c;
+	background: #fee2e2;
+	outline: none;
+}
+
+.bookmarks-empty {
+	margin: 0.3rem 0 0;
+	padding: 0.6rem 0.6rem 0.4rem;
+	font-size: 0.9rem;
+	color: #93a8d6;
+	border-top: 1px solid #dbeafe;
+}
+
+.bookmarks-empty[hidden] {
+	display: none;
+}
+
+@media (max-width: 600px) {
+	.bookmarks-toggle {
+		width: 100%;
+	}
+
+	.bookmarks-panel {
+		position: static;
+		width: 100%;
+		margin-top: 0.5rem;
+		box-shadow: none;
+	}
+}

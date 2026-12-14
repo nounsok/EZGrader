@@ -1,0 +1,172 @@
+import { initBookmarks } from './bookmarks';
+import { setMenuOpen } from './nav-menu';
+import { newTable, tablesFromUrl, tablesUrl, updateUrl, type GradeTable } from './table-url';
+import { flashTooltip } from './tooltip';
+
+const HIDDEN_BELOW = 50;
+const FAILING_BELOW = 60;
+
+const container = document.getElementById('tables') as HTMLDivElement;
+const template = document.getElementById('table-template') as HTMLTemplateElement;
+const addButton = document.getElementById('add-table') as HTMLButtonElement;
+const shareButton = document.getElementById('share-link') as HTMLButtonElement;
+const dialog = document.getElementById('settings-dialog') as HTMLDialogElement;
+const form = document.getElementById('settings-form') as HTMLFormElement;
+const titleInput = document.getElementById('settings-title') as HTMLInputElement;
+const questionsInput = document.getElementById('settings-questions') as HTMLInputElement;
+const cancelButton = document.getElementById('settings-cancel') as HTMLButtonElement;
+
+let tables = tablesFromUrl() ?? [newTable(1)];
+let editingId: string | null = null;
+let openCardMenu: HTMLElement | null = null;
+const expandedIds = new Set<string>();
+
+function setCardMenuOpen(menu: HTMLElement, open: boolean) {
+	(menu.querySelector('.card-menu-list') as HTMLElement).hidden = !open;
+	menu.querySelector('.card-menu-button')!.setAttribute('aria-expanded', String(open));
+	openCardMenu = open ? menu : null;
+}
+
+function closeCardMenu() {
+	if (openCardMenu) setCardMenuOpen(openCardMenu, false);
+}
+
+function deleteTable(id: string) {
+	const table = tables.find((t) => t.id === id);
+	if (!table || !confirm(`Delete "${table.title}"?`)) return;
+	tables = tables.filter((t) => t.id !== id);
+	expandedIds.delete(id);
+	updateUrl(tables);
+	render();
+}
+
+function createCard(table: GradeTable) {
+	const card = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+	const title = card.querySelector('.card-title') as HTMLHeadingElement;
+	title.textContent = table.title;
+	title.title = table.title;
+	const subtitle = card.querySelector('.card-subtitle') as HTMLSpanElement;
+	subtitle.textContent = `– ${table.questions}`;
+	subtitle.title = `${table.questions} questions`;
+
+	const menu = card.querySelector('.card-menu') as HTMLElement;
+	menu.querySelector('.card-menu-button')!.addEventListener('click', () => {
+		const wasOpen = openCardMenu === menu;
+		closeCardMenu();
+		if (!wasOpen) setCardMenuOpen(menu, true);
+	});
+	menu.querySelector('[data-action="edit"]')!.addEventListener('click', () => {
+		closeCardMenu();
+		openSettings(table.id);
+	});
+	menu.querySelector('[data-action="delete"]')!.addEventListener('click', () => {
+		closeCardMenu();
+		deleteTable(table.id);
+	});
+
+	const tbody = card.querySelector('tbody')!;
+	let failingRowShown = false;
+	let hasHiddenRows = false;
+	for (let correct = table.questions; correct >= 0; correct--) {
+		const percent = (correct / table.questions) * 100;
+		const row = tbody.insertRow();
+		if (percent < HIDDEN_BELOW && failingRowShown) {
+			row.className = 'low-score';
+			hasHiddenRows = true;
+		}
+		if (percent < FAILING_BELOW) failingRowShown = true;
+		for (const value of [correct, `${percent.toFixed(1)}%`]) {
+			row.insertCell().textContent = String(value);
+		}
+	}
+
+	const showMoreButton = card.querySelector('.show-more-button') as HTMLButtonElement;
+	showMoreButton.hidden = !hasHiddenRows;
+	const setExpanded = (expanded: boolean) => {
+		card.classList.toggle('expanded', expanded);
+		showMoreButton.textContent = expanded ? 'Show less' : 'Show more';
+		showMoreButton.setAttribute('aria-expanded', String(expanded));
+	};
+	setExpanded(expandedIds.has(table.id));
+	showMoreButton.addEventListener('click', () => {
+		const expanded = !expandedIds.has(table.id);
+		if (expanded) expandedIds.add(table.id);
+		else expandedIds.delete(table.id);
+		setExpanded(expanded);
+	});
+	return card;
+}
+
+function render() {
+	openCardMenu = null;
+	if (tables.length === 0) {
+		const empty = document.createElement('p');
+		empty.className = 'empty-state';
+		empty.textContent = 'No tables yet. Use "Add table" to create one.';
+		container.replaceChildren(empty);
+		return;
+	}
+	container.replaceChildren(...tables.map(createCard));
+}
+
+function openSettings(id: string) {
+	const table = tables.find((t) => t.id === id);
+	if (!table) return;
+	editingId = id;
+	titleInput.value = table.title;
+	questionsInput.value = String(table.questions);
+	dialog.showModal();
+	titleInput.select();
+}
+
+addButton.addEventListener('click', () => {
+	setMenuOpen(false);
+	const table = newTable(tables.length + 1);
+	tables.push(table);
+	updateUrl(tables);
+	render();
+	container.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'end' });
+	openSettings(table.id);
+});
+
+form.addEventListener('submit', (event) => {
+	event.preventDefault();
+	const table = tables.find((t) => t.id === editingId);
+	if (table) {
+		table.title = titleInput.value.trim() || table.title;
+		table.questions = Math.floor(Number(questionsInput.value));
+		updateUrl(tables);
+		render();
+	}
+	dialog.close();
+});
+
+cancelButton.addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => (editingId = null));
+
+shareButton.addEventListener('click', async () => {
+	const url = tablesUrl(tables);
+	try {
+		await navigator.clipboard.writeText(url);
+		shareButton.classList.add('copied');
+		flashTooltip(shareButton, 'Copied!', () => {
+			shareButton.classList.remove('copied');
+			setMenuOpen(false);
+		});
+	} catch {
+		setMenuOpen(false);
+		prompt('Copy this link to share your tables:', url);
+	}
+});
+
+document.addEventListener('click', (event) => {
+	if (openCardMenu && !openCardMenu.contains(event.target as Node)) closeCardMenu();
+});
+
+document.addEventListener('keydown', (event) => {
+	if (event.key === 'Escape') closeCardMenu();
+});
+
+initBookmarks(() => tables);
+if (location.search) updateUrl(tables);
+render();

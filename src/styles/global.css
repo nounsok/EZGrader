@@ -1,0 +1,87 @@
+body {
+	margin: 0;
+	font-family: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+	color: #1e3a8a;
+	background: #f8fafc;
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	height: 100dvh;
+}
+
+main {
+	box-sizing: border-box;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	width: 100%;
+	min-height: 0;
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 2rem 1rem 1rem;
+}
+
+button {
+	font: inherit;
+}
+
+.primary-button,
+.secondary-button {
+	padding: 0.55rem 1.1rem;
+	font-weight: 600;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.primary-button {
+	color: #ffffff;
+	background: #2563eb;
+	border: 2px solid #2563eb;
+}
+
+.primary-button:hover {
+	background: #1d4ed8;
+}
+
+.secondary-button {
+	color: #1e3a8a;
+	background: #ffffff;
+	border: 2px solid #bfdbfe;
+}
+
+.secondary-button:hover {
+	background: #eff6ff;
+}
+
+[data-tooltip] {
+	position: relative;
+}
+
+[data-tooltip]::after {
+	content: attr(data-tooltip);
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 30;
+	padding: 0.35rem 0.6rem;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: #ffffff;
+	white-space: nowrap;
+	background: #1e3a8a;
+	border-radius: 6px;
+	box-shadow: 0 4px 12px rgb(30 58 138 / 0.25);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after,
+[data-tooltip].tooltip-visible::after {
+	opacity: 1;
+}
+
+[data-tooltip][aria-expanded='true']:not(.tooltip-visible)::after {
+	opacity: 0;
+}
