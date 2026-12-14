@@ -12,7 +12,12 @@ import SiteNav from '../components/SiteNav.astro';
 
 	<main>
 		<CombinedScore />
-		<div id="tables"></div>
+		<div class="tables-region">
+			<div id="tables"></div>
+			<div id="tables-h-scroll" class="tables-h-scroll" hidden>
+				<div id="tables-h-scroll-inner" class="tables-h-scroll-inner"></div>
+			</div>
+		</div>
 	</main>
 
 	<GradeCardTemplate />

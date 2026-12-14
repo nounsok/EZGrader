@@ -1,12 +1,23 @@
+html,
 body {
-	margin: 0;
-	font-family: 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif;
-	color: #1e3a8a;
-	background: #f8fafc;
+	height: 100%;
+}
+
+body {
 	display: flex;
 	flex-direction: column;
 	height: 100vh;
 	height: 100dvh;
+	margin: 0;
+	font-family:
+		"Segoe UI",
+		system-ui,
+		-apple-system,
+		Helvetica,
+		Arial,
+		sans-serif;
+	color: #1e3a8a;
+	background: #f8fafc;
 }
 
 main {
@@ -14,6 +25,33 @@ main {
 	flex: 1;
 	flex-direction: column;
 	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-width: auto;
+	scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+main::-webkit-scrollbar {
+	width: 16px;
+	height: 16px;
+}
+
+main::-webkit-scrollbar-track {
+	background: #e2e8f0;
+}
+
+main::-webkit-scrollbar-thumb {
+	background: #94a3b8;
+	border: 3px solid #e2e8f0;
+	border-radius: 8px;
+}
+
+main::-webkit-scrollbar-thumb:hover {
+	background: #64748b;
+}
+
+main::-webkit-scrollbar-corner {
+	background: #e2e8f0;
 }
 
 button {
@@ -77,6 +115,6 @@ button {
 	opacity: 1;
 }
 
-[data-tooltip][aria-expanded='true']:not(.tooltip-visible)::after {
+[data-tooltip][aria-expanded="true"]:not(.tooltip-visible)::after {
 	opacity: 0;
 }

@@ -23,6 +23,7 @@
 
 .nav-menu {
 	display: flex;
+	align-items: center;
 	gap: 0.5rem;
 }
 
@@ -55,15 +56,31 @@
 }
 
 .icon-button.copied .check-icon {
-	display: inline;
+	display: block;
 }
 
 .icon-only {
-	padding: 0.55rem;
+	box-sizing: border-box;
+	width: 2.625rem;
+	height: 2.625rem;
+	padding: 0;
 }
 
 .icon-only .button-label {
 	display: none;
+}
+
+.icon-only svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+.nav-menu .primary-button {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 2.625rem;
 }
 
 @media (max-width: 600px) {
@@ -89,11 +106,17 @@
 	}
 
 	.icon-only {
+		width: auto;
+		height: auto;
 		padding: 0.55rem 1.1rem;
 	}
 
 	.icon-only .button-label {
 		display: inline;
+	}
+
+	.nav-menu .primary-button {
+		height: auto;
 	}
 
 	.nav-menu [data-tooltip]::after {

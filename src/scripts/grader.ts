@@ -7,6 +7,8 @@ const HIDDEN_BELOW = 50;
 const FAILING_BELOW = 60;
 
 const container = document.getElementById('tables') as HTMLDivElement;
+const hScroll = document.getElementById('tables-h-scroll') as HTMLDivElement;
+const hScrollInner = document.getElementById('tables-h-scroll-inner') as HTMLDivElement;
 const template = document.getElementById('table-template') as HTMLTemplateElement;
 const addButton = document.getElementById('add-table') as HTMLButtonElement;
 const shareButton = document.getElementById('share-link') as HTMLButtonElement;
@@ -24,6 +26,7 @@ const combinedClear = document.getElementById('combined-clear') as HTMLButtonEle
 
 let tables = tablesFromUrl() ?? [newTable(1)];
 let editingId: string | null = null;
+let draftTable: GradeTable | null = null;
 let openCardMenu: HTMLElement | null = null;
 const expandedIds = new Set<string>();
 
@@ -90,7 +93,8 @@ function createCard(table: GradeTable) {
 	});
 	menu.querySelector('[data-action="edit"]')!.addEventListener('click', () => {
 		closeCardMenu();
-		openSettings(table.id);
+		draftTable = null;
+		openSettings(table);
 	});
 	menu.querySelector('[data-action="delete"]')!.addEventListener('click', () => {
 		closeCardMenu();
@@ -143,6 +147,14 @@ function createCard(table: GradeTable) {
 	return card;
 }
 
+function syncHorizontalScrollbar() {
+	const needsScroll = container.scrollWidth > container.clientWidth + 1;
+	hScroll.hidden = !needsScroll;
+	if (!needsScroll) return;
+	hScrollInner.style.width = `${container.scrollWidth}px`;
+	hScroll.scrollLeft = container.scrollLeft;
+}
+
 function render() {
 	openCardMenu = null;
 	updateCombined();
@@ -151,15 +163,15 @@ function render() {
 		empty.className = 'empty-state';
 		empty.textContent = 'No tables yet. Use "+ Table" to create one.';
 		container.replaceChildren(empty);
+		syncHorizontalScrollbar();
 		return;
 	}
 	container.replaceChildren(...tables.map(createCard));
+	syncHorizontalScrollbar();
 }
 
-function openSettings(id: string) {
-	const table = tables.find((t) => t.id === id);
-	if (!table) return;
-	editingId = id;
+function openSettings(table: GradeTable) {
+	editingId = table.id;
 	titleInput.value = table.title;
 	questionsInput.value = String(table.questions);
 	dialog.showModal();
@@ -168,29 +180,41 @@ function openSettings(id: string) {
 
 addButton.addEventListener('click', () => {
 	setMenuOpen(false);
-	const table = newTable(tables.length + 1);
-	tables.push(table);
-	updateUrl(tables);
-	render();
-	container.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'end' });
-	openSettings(table.id);
+	draftTable = newTable(tables.length + 1);
+	openSettings(draftTable);
 });
 
 form.addEventListener('submit', (event) => {
 	event.preventDefault();
-	const table = tables.find((t) => t.id === editingId);
-	if (table) {
-		table.title = titleInput.value.trim() || table.title;
-		table.questions = Math.floor(Number(questionsInput.value));
-		if (table.selected !== undefined && table.selected > table.questions) delete table.selected;
+	const title = titleInput.value.trim();
+	const questions = Math.floor(Number(questionsInput.value));
+
+	if (draftTable && draftTable.id === editingId) {
+		draftTable.title = title || draftTable.title;
+		draftTable.questions = questions;
+		tables.push(draftTable);
+		draftTable = null;
 		updateUrl(tables);
 		render();
+		container.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'end' });
+	} else {
+		const table = tables.find((t) => t.id === editingId);
+		if (table) {
+			table.title = title || table.title;
+			table.questions = questions;
+			if (table.selected !== undefined && table.selected > table.questions) delete table.selected;
+			updateUrl(tables);
+			render();
+		}
 	}
 	dialog.close();
 });
 
 cancelButton.addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => (editingId = null));
+dialog.addEventListener('close', () => {
+	editingId = null;
+	draftTable = null;
+});
 combinedClear.addEventListener('click', clearSelections);
 
 shareButton.addEventListener('click', async () => {
@@ -215,6 +239,22 @@ document.addEventListener('click', (event) => {
 document.addEventListener('keydown', (event) => {
 	if (event.key === 'Escape') closeCardMenu();
 });
+
+let syncingScroll = false;
+container.addEventListener('scroll', () => {
+	if (syncingScroll) return;
+	syncingScroll = true;
+	hScroll.scrollLeft = container.scrollLeft;
+	syncingScroll = false;
+});
+hScroll.addEventListener('scroll', () => {
+	if (syncingScroll) return;
+	syncingScroll = true;
+	container.scrollLeft = hScroll.scrollLeft;
+	syncingScroll = false;
+});
+window.addEventListener('resize', syncHorizontalScrollbar);
+new ResizeObserver(syncHorizontalScrollbar).observe(container);
 
 initBookmarks(() => tables);
 if (location.search) updateUrl(tables);

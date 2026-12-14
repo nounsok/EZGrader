@@ -1,12 +1,67 @@
+.tables-region {
+	position: relative;
+	display: flex;
+	flex: 1 0 auto;
+	flex-direction: column;
+	min-height: 0;
+}
+
 #tables {
 	display: flex;
 	align-items: flex-start;
-	flex: 1;
 	gap: 1.25rem;
-	min-height: 0;
-	overflow: auto;
-	/* Full-width so the scrollbars sit on the window edges; the side padding keeps content in line with the 1400px nav. */
-	padding: 1.5rem max(1rem, calc((100% - 1400px) / 2)) 1rem;
+	overflow-x: auto;
+	overflow-y: visible;
+	/* Full-width so the horizontal scrollbar sits on the window edges; the side padding keeps content in line with the 1400px nav. */
+	/* Bottom padding clears the sticky horizontal scrollbar so the last content isn't covered. */
+	padding: 1.5rem max(1rem, calc((100% - 1400px) / 2)) 3rem;
+	/* Native bar is replaced by the sticky .tables-h-scroll so it stays visible while scrolling vertically. */
+	scrollbar-width: none;
+}
+
+#tables::-webkit-scrollbar {
+	width: 0;
+	height: 0;
+}
+
+.tables-h-scroll {
+	position: sticky;
+	bottom: 0;
+	z-index: 6;
+	margin-top: auto;
+	overflow-x: auto;
+	overflow-y: hidden;
+	background: #f8fafc;
+	scrollbar-width: auto;
+	scrollbar-color: #94a3b8 #e2e8f0;
+}
+
+.tables-h-scroll[hidden] {
+	display: none;
+}
+
+.tables-h-scroll::-webkit-scrollbar {
+	width: 16px;
+	height: 16px;
+}
+
+.tables-h-scroll::-webkit-scrollbar-track {
+	background: #e2e8f0;
+}
+
+.tables-h-scroll::-webkit-scrollbar-thumb {
+	background: #94a3b8;
+	border: 3px solid #e2e8f0;
+	border-radius: 8px;
+}
+
+.tables-h-scroll::-webkit-scrollbar-thumb:hover {
+	background: #64748b;
+}
+
+.tables-h-scroll-inner {
+	height: 1px;
+	pointer-events: none;
 }
 
 .empty-state {
@@ -78,7 +133,7 @@
 
 .card-menu-button:hover,
 .card-menu-button:focus-visible,
-.card-menu-button[aria-expanded='true'] {
+.card-menu-button[aria-expanded="true"] {
 	background: #dbeafe;
 	outline: none;
 }
