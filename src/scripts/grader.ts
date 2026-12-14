@@ -1,5 +1,6 @@
 import { initBookmarks } from './bookmarks';
-import { setMenuOpen } from './nav-menu';
+import { keepMenuOpenAfterDialog, setMenuOpen } from './nav-menu';
+import { initTablesMenu, refreshTablesMenu, setTablesPanelOpen } from './tables-menu';
 import { newTable, tablesFromUrl, tablesUrl, updateUrl, type GradeTable } from './table-url';
 import { flashTooltip } from './tooltip';
 
@@ -10,7 +11,6 @@ const container = document.getElementById('tables') as HTMLDivElement;
 const hScroll = document.getElementById('tables-h-scroll') as HTMLDivElement;
 const hScrollInner = document.getElementById('tables-h-scroll-inner') as HTMLDivElement;
 const template = document.getElementById('table-template') as HTMLTemplateElement;
-const addButton = document.getElementById('add-table') as HTMLButtonElement;
 const shareButton = document.getElementById('share-link') as HTMLButtonElement;
 const dialog = document.getElementById('settings-dialog') as HTMLDialogElement;
 const form = document.getElementById('settings-form') as HTMLFormElement;
@@ -42,11 +42,30 @@ function closeCardMenu() {
 
 function deleteTable(id: string) {
 	const table = tables.find((t) => t.id === id);
-	if (!table || !confirm(`Delete "${table.title}"?`)) return;
+	if (!table) return;
+	keepMenuOpenAfterDialog();
+	if (!confirm(`Delete "${table.title}"?`)) return;
 	tables = tables.filter((t) => t.id !== id);
 	expandedIds.delete(id);
 	updateUrl(tables);
 	render();
+}
+
+function clearTables() {
+	if (tables.length === 0) return;
+	keepMenuOpenAfterDialog();
+	if (!confirm(`Delete all ${tables.length} ${tables.length === 1 ? 'table' : 'tables'}?`)) return;
+	tables = [];
+	expandedIds.clear();
+	updateUrl(tables);
+	render();
+}
+
+function addTable() {
+	setMenuOpen(false);
+	setTablesPanelOpen(false);
+	draftTable = newTable(tables.length + 1);
+	openSettings(draftTable);
 }
 
 function selectRow(table: GradeTable, correct: number) {
@@ -158,10 +177,11 @@ function syncHorizontalScrollbar() {
 function render() {
 	openCardMenu = null;
 	updateCombined();
+	refreshTablesMenu();
 	if (tables.length === 0) {
 		const empty = document.createElement('p');
 		empty.className = 'empty-state';
-		empty.textContent = 'No tables yet. Use "+ Table" to create one.';
+		empty.textContent = 'No tables yet. Add a table to get started.';
 		container.replaceChildren(empty);
 		syncHorizontalScrollbar();
 		return;
@@ -177,12 +197,6 @@ function openSettings(table: GradeTable) {
 	dialog.showModal();
 	titleInput.select();
 }
-
-addButton.addEventListener('click', () => {
-	setMenuOpen(false);
-	draftTable = newTable(tables.length + 1);
-	openSettings(draftTable);
-});
 
 form.addEventListener('submit', (event) => {
 	event.preventDefault();
@@ -224,10 +238,8 @@ shareButton.addEventListener('click', async () => {
 		shareButton.classList.add('copied');
 		flashTooltip(shareButton, 'Copied!', () => {
 			shareButton.classList.remove('copied');
-			setMenuOpen(false);
 		});
 	} catch {
-		setMenuOpen(false);
 		prompt('Copy this link to share your tables:', url);
 	}
 });
@@ -257,5 +269,11 @@ window.addEventListener('resize', syncHorizontalScrollbar);
 new ResizeObserver(syncHorizontalScrollbar).observe(container);
 
 initBookmarks(() => tables);
+initTablesMenu({
+	getTables: () => tables,
+	onAdd: addTable,
+	onDelete: deleteTable,
+	onClear: clearTables,
+});
 if (location.search) updateUrl(tables);
 render();

@@ -1,0 +1,153 @@
+.tables-menu {
+	position: relative;
+}
+
+.tables-panel {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 20;
+	box-sizing: border-box;
+	width: 290px;
+	padding: 0.4rem 0;
+	background: #ffffff;
+	border: 1px solid #dbeafe;
+	border-radius: 10px;
+	box-shadow: 0 8px 20px rgb(30 58 138 / 0.18);
+}
+
+.tables-panel[hidden] {
+	display: none;
+}
+
+.tables-list {
+	max-height: 320px;
+	margin: 0;
+	padding: 0 0.4rem;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.tables-list:empty {
+	display: none;
+}
+
+.table-item {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.table-item-label {
+	display: flex;
+	flex: 1;
+	align-items: baseline;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.45rem 0.6rem;
+	color: #1e3a8a;
+}
+
+.table-item-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.table-item-meta {
+	flex-shrink: 0;
+	font-size: 0.85rem;
+	color: #93a8d6;
+}
+
+.table-item-delete {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	align-self: stretch;
+	width: 2rem;
+	margin: 0;
+	padding: 0;
+	color: #93a8d6;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.table-item-delete svg {
+	display: block;
+	flex-shrink: 0;
+}
+
+.table-item-delete:hover,
+.table-item-delete:focus-visible {
+	color: #b91c1c;
+	background: #fee2e2;
+	outline: none;
+}
+
+.tables-empty {
+	margin: 0;
+	padding: 0.6rem 1rem;
+	font-size: 0.9rem;
+	color: #93a8d6;
+}
+
+.tables-empty[hidden] {
+	display: none;
+}
+
+.tables-clear {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	width: calc(100% - 0.8rem);
+	margin: 0.6rem 0.4rem 0;
+	padding: 0.5rem 0.6rem;
+	font-weight: 600;
+	color: #b91c1c;
+	text-align: left;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.tables-clear::before {
+	content: '';
+	position: absolute;
+	top: -0.3rem;
+	left: -0.4rem;
+	right: -0.4rem;
+	border-top: 1px solid #dbeafe;
+}
+
+.tables-clear:hover,
+.tables-clear:focus-visible {
+	background: #fee2e2;
+	outline: none;
+}
+
+.tables-clear[hidden] {
+	display: none;
+}
+
+@media (max-width: 600px) {
+	.tables-toggle {
+		width: 100%;
+	}
+
+	.tables-panel {
+		position: static;
+		width: 100%;
+		margin-top: 0.5rem;
+		box-shadow: none;
+	}
+
+	.tables-list {
+		max-height: none;
+		overflow: visible;
+	}
+}

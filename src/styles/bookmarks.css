@@ -9,7 +9,7 @@
 	z-index: 20;
 	box-sizing: border-box;
 	width: 290px;
-	padding: 0.4rem;
+	padding: 0.4rem 0;
 	background: #ffffff;
 	border: 1px solid #dbeafe;
 	border-radius: 10px;
@@ -22,7 +22,9 @@
 
 .bookmarks-save {
 	display: block;
-	width: 100%;
+	box-sizing: border-box;
+	width: calc(100% - 0.8rem);
+	margin: 0 0.4rem;
 	padding: 0.5rem 0.6rem;
 	font-weight: 600;
 	color: #2563eb;
@@ -42,7 +44,7 @@
 .bookmarks-list {
 	max-height: 320px;
 	margin: 0.3rem 0 0;
-	padding: 0.3rem 0 0;
+	padding: 0.3rem 0.4rem 0;
 	overflow-y: auto;
 	list-style: none;
 	border-top: 1px solid #dbeafe;
@@ -84,22 +86,29 @@
 
 .bookmark-meta {
 	flex-shrink: 0;
-	margin-left: auto;
 	font-size: 0.85rem;
 	color: #93a8d6;
 }
 
 .bookmark-delete {
+	display: inline-flex;
 	flex-shrink: 0;
-	width: 1.9rem;
-	height: 1.9rem;
-	font-size: 1.2rem;
-	line-height: 1;
+	align-items: center;
+	justify-content: center;
+	align-self: stretch;
+	width: 2rem;
+	margin: 0;
+	padding: 0;
 	color: #93a8d6;
 	background: transparent;
 	border: none;
 	border-radius: 6px;
 	cursor: pointer;
+}
+
+.bookmark-delete svg {
+	display: block;
+	flex-shrink: 0;
 }
 
 .bookmark-delete:hover,
@@ -111,13 +120,48 @@
 
 .bookmarks-empty {
 	margin: 0.3rem 0 0;
-	padding: 0.6rem 0.6rem 0.4rem;
+	padding: 0.6rem 1rem 0.4rem;
 	font-size: 0.9rem;
 	color: #93a8d6;
 	border-top: 1px solid #dbeafe;
 }
 
 .bookmarks-empty[hidden] {
+	display: none;
+}
+
+.bookmarks-clear {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	width: calc(100% - 0.8rem);
+	margin: 0.6rem 0.4rem 0;
+	padding: 0.5rem 0.6rem;
+	font-weight: 600;
+	color: #b91c1c;
+	text-align: left;
+	background: transparent;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.bookmarks-clear::before {
+	content: '';
+	position: absolute;
+	top: -0.3rem;
+	left: -0.4rem;
+	right: -0.4rem;
+	border-top: 1px solid #dbeafe;
+}
+
+.bookmarks-clear:hover,
+.bookmarks-clear:focus-visible {
+	background: #fee2e2;
+	outline: none;
+}
+
+.bookmarks-clear[hidden] {
 	display: none;
 }
 
@@ -131,5 +175,10 @@
 		width: 100%;
 		margin-top: 0.5rem;
 		box-shadow: none;
+	}
+
+	.bookmarks-list {
+		max-height: none;
+		overflow: visible;
 	}
 }

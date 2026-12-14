@@ -1,5 +1,6 @@
 ---
 import BookmarksMenu from './BookmarksMenu.astro';
+import TablesMenu from './TablesMenu.astro';
 import '../styles/nav.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -25,7 +26,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		</button>
 
 		<div id="nav-menu" class="nav-menu">
-			<BookmarksMenu />
+			<button type="button" id="add-table-menu" class="primary-button icon-button nav-mobile-only">
+				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+					<path
+						d="M12 5v14M5 12h14"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"></path>
+				</svg>
+				<span class="button-label">Add table</span>
+			</button>
 			<button
 				type="button"
 				id="share-link"
@@ -42,7 +53,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				</svg>
 				<span class="button-label">Copy link</span>
 			</button>
-			<button type="button" id="add-table" class="primary-button">+ Table</button>
+			<BookmarksMenu />
+			<TablesMenu />
+			<button type="button" id="add-table-nav" class="primary-button nav-desktop-only">+ Add table</button>
 		</div>
 	</nav>
 </header>

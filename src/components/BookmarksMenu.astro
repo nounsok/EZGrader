@@ -7,8 +7,8 @@ import '../styles/bookmarks.css';
 		type="button"
 		id="bookmarks-toggle"
 		class="secondary-button icon-button icon-only bookmarks-toggle"
-		aria-label="Show bookmarks"
-		data-tooltip="Show bookmarks"
+		aria-label="Manage bookmarks"
+		data-tooltip="Manage bookmarks"
 		aria-haspopup="true"
 		aria-expanded="false"
 		aria-controls="bookmarks-panel"
@@ -17,11 +17,15 @@ import '../styles/bookmarks.css';
 			<path d="M6 4h12v16l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
 		</svg>
 		<span class="button-label">Bookmarks</span>
+		<svg class="submenu-chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+			<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+		</svg>
 	</button>
 
 	<div id="bookmarks-panel" class="bookmarks-panel" hidden>
-		<button type="button" id="bookmark-save" class="bookmarks-save">+ Save current tables</button>
+		<button type="button" id="bookmark-save" class="bookmarks-save">+ Add bookmark</button>
 		<ul id="bookmarks-list" class="bookmarks-list"></ul>
 		<p id="bookmarks-empty" class="bookmarks-empty">No bookmarks yet.</p>
+		<button type="button" id="clear-bookmarks" class="bookmarks-clear" hidden>Clear bookmarks</button>
 	</div>
 </div>
